@@ -185,7 +185,7 @@ export function renderStatsAndBank() {
         endTs = d.getTime();
     }
 
-    const { stats, nD, cashIn, cashOut, actualBankBalance, filteredExtraDebts, filteredIncomes, filteredExpenses } = calculateOverallStats(startTs, endTs);
+    const { stats, nD, cashIn, cashOut, actualBankBalance, totalPlayersOwe, totalFundOwes, filteredExtraDebts, filteredIncomes, filteredExpenses } = calculateOverallStats(startTs, endTs);
     const container = document.getElementById('statsContent');
     if (!container) return;
 
@@ -313,7 +313,25 @@ export function renderStatsAndBank() {
 
     container.innerHTML = `
         <div class="glass-card rounded-[2rem] p-6 mb-6 shadow-2xl bg-emerald-900/50 border-amber-500/50">
-            <h3 class="text-[11px] font-black text-amber-500 uppercase tracking-widest mb-4 flex items-center gap-2"><i class="ph-bold ph-scales text-lg"></i> CÔNG NỢ GỘP (NET DEBT)</h3>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-[11px] font-black text-amber-500 uppercase tracking-widest flex items-center gap-2"><i class="ph-bold ph-scales text-lg"></i> CÔNG NỢ GỘP (NET DEBT)</h3>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                <div class="bg-emerald-950/70 p-3 rounded-xl border border-red-500/30 flex flex-col">
+                    <span class="text-[9px] font-black text-red-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                        <i class="ph-bold ph-arrow-down-left"></i> Tổng Ae Nợ Quỹ
+                    </span>
+                    <span class="text-base font-black text-red-400">${totalPlayersOwe > 0 ? '-' : ''}${fmt(totalPlayersOwe)}</span>
+                </div>
+                <div class="bg-emerald-950/70 p-3 rounded-xl border border-emerald-500/30 flex flex-col">
+                    <span class="text-[9px] font-black text-emerald-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                        <i class="ph-bold ph-arrow-up-right"></i> Tổng Quỹ Nợ Lại
+                    </span>
+                    <span class="text-base font-black text-emerald-400">${totalFundOwes > 0 ? '+' : ''}${fmt(totalFundOwes)}</span>
+                </div>
+            </div>
+
             <div class="bg-emerald-950/50 p-4 rounded-xl border border-emerald-800 mb-4">
                 ${debtHtml}
             </div>
