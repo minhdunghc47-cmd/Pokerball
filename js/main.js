@@ -413,8 +413,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const state = getState();
                     const newState = { ...state };
+                    const nowTs = Date.now();
+                    const nowStr = new Date(nowTs).toLocaleString('vi-VN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
                     newState.extraDebts.push({
-                        id: Date.now(),
+                        id: nowTs,
+                        date: nowStr,
                         name: name,
                         reason: reasonStr,
                         amount: finalAmount,
@@ -461,11 +470,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (result.isConfirmed) {
                     const state = getState();
                     const newState = { ...state };
+                    const nowTs = Date.now();
+                    const nowStr = new Date(nowTs).toLocaleString('vi-VN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
                     
                     if (type === 'in') {
-                        newState.incomes.push({ id: Date.now(), reason: reason, amount: amount });
+                        newState.incomes.push({ id: nowTs, date: nowStr, reason: reason, amount: amount });
                     } else {
-                        newState.expenses.push({ id: Date.now(), reason: reason, amount: amount, payer: payer });
+                        newState.expenses.push({ id: nowTs, date: nowStr, reason: reason, amount: amount, payer: payer });
                     }
                     
                     setState(newState);

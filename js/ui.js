@@ -6,6 +6,20 @@ function fmt(num) {
     return num.toLocaleString('vi-VN');
 }
 
+function fmtTxTime(tx) {
+    if (tx.date) return tx.date;
+    if (tx.id && tx.id > 1000000000000) {
+        return new Date(tx.id).toLocaleString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+    }
+    return '';
+}
+
 export let fundTxLimit = 10;
 export function increaseFundTxLimit() {
     fundTxLimit += 10;
@@ -267,10 +281,15 @@ export function renderStatsAndBank() {
         </div>`;
     }).join('') || '<div class="text-center text-emerald-500 text-xs italic py-4">Sòng phẳng, không ai nợ ai! 🎉</div>';
 
-    let txHtml = [...filteredExtraDebts].reverse().slice(0, 10).map(ed => `
+    let txHtml = [...filteredExtraDebts].reverse().slice(0, 10).map(ed => {
+        const timeStr = fmtTxTime(ed);
+        return `
         <div class="flex justify-between text-[10px] border-b border-zinc-800/50 py-3 items-center group">
-            <span class="text-zinc-300"><b>${getDisplayName(ed.name)}</b>: ${ed.reason}</span>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col gap-1 pr-2">
+                <span class="text-zinc-300"><b>${getDisplayName(ed.name)}</b>: ${ed.reason}</span>
+                ${timeStr ? `<span class="text-[9px] text-emerald-500/80 font-medium flex items-center gap-1"><i class="ph-bold ph-clock"></i> ${timeStr}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
                 <span class="font-bold text-sm ${ed.amount >= 0 ? 'text-amber-400' : 'text-rose-500'}">${ed.amount > 0 ? '+' : ''}${fmt(ed.amount)}</span>
                 <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button data-action="edit-tx" data-type="debt" data-id="${ed.id}" data-amount="${ed.amount}" data-reason="${ed.reason}" class="text-zinc-500 hover:text-amber-400"><i class="ph-bold ph-pencil"></i></button>
@@ -278,7 +297,8 @@ export function renderStatsAndBank() {
                 </div>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     let combinedFundTx = [
         ...filteredIncomes.map(i => ({ ...i, txType: 'in' })),
@@ -287,10 +307,15 @@ export function renderStatsAndBank() {
 
     let hasMoreFundTx = combinedFundTx.length > fundTxLimit;
 
-    let fundTxHtml = combinedFundTx.slice(0, fundTxLimit).map(tx => tx.txType === 'in' ? `
+    let fundTxHtml = combinedFundTx.slice(0, fundTxLimit).map(tx => {
+        const timeStr = fmtTxTime(tx);
+        return tx.txType === 'in' ? `
         <div class="flex justify-between text-[10px] border-b border-zinc-800/50 py-3 items-center group">
-            <span class="text-zinc-300"><span class="bg-amber-900/40 text-amber-400 px-1.5 py-0.5 rounded text-[8px] mr-2 font-black border border-amber-500/20">THU</span> ${tx.reason}</span>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col gap-1 pr-2">
+                <span class="text-zinc-300 flex items-center flex-wrap"><span class="bg-amber-900/40 text-amber-400 px-1.5 py-0.5 rounded text-[8px] mr-2 font-black border border-amber-500/20">THU</span> ${tx.reason}</span>
+                ${timeStr ? `<span class="text-[9px] text-emerald-500/80 font-medium flex items-center gap-1"><i class="ph-bold ph-clock"></i> ${timeStr}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
                 <span class="text-amber-400 font-bold text-sm">+${fmt(tx.amount)}</span>
                 <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button data-action="edit-tx" data-type="in" data-id="${tx.id}" data-amount="${tx.amount}" data-reason="${tx.reason}" class="text-zinc-500 hover:text-amber-400"><i class="ph-bold ph-pencil"></i></button>
@@ -300,8 +325,11 @@ export function renderStatsAndBank() {
         </div>
     ` : `
         <div class="flex justify-between text-[10px] border-b border-zinc-800/50 py-3 items-center group">
-            <span class="text-zinc-300"><span class="bg-rose-900/40 text-rose-400 px-1.5 py-0.5 rounded text-[8px] mr-2 font-black border border-rose-500/20">CHI</span> ${tx.reason} ${tx.payer ? `<span class="text-amber-500 ml-1 font-bold">(Hộ: ${getDisplayName(tx.payer)})</span>` : ''}</span>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col gap-1 pr-2">
+                <span class="text-zinc-300 flex items-center flex-wrap"><span class="bg-rose-900/40 text-rose-400 px-1.5 py-0.5 rounded text-[8px] mr-2 font-black border border-rose-500/20">CHI</span> ${tx.reason} ${tx.payer ? `<span class="text-amber-500 ml-1 font-bold">(Hộ: ${getDisplayName(tx.payer)})</span>` : ''}</span>
+                ${timeStr ? `<span class="text-[9px] text-emerald-500/80 font-medium flex items-center gap-1"><i class="ph-bold ph-clock"></i> ${timeStr}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
                 <span class="text-rose-500 font-bold text-sm">-${fmt(tx.amount)}</span>
                 <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button data-action="edit-tx" data-type="out" data-id="${tx.id}" data-amount="${tx.amount}" data-reason="${tx.reason}" class="text-zinc-500 hover:text-amber-400"><i class="ph-bold ph-pencil"></i></button>
@@ -309,7 +337,8 @@ export function renderStatsAndBank() {
                 </div>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     container.innerHTML = `
         <div class="glass-card rounded-[2rem] p-6 mb-6 shadow-2xl bg-emerald-900/50 border-amber-500/50">
